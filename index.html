@@ -94,10 +94,11 @@
     <h1>Brendan Kanaley</h1>
 
     <p class="subheader">
-      Chicago, IL · San Francisco. CA · 
+      Chicago, IL · San Francisco, CA ·
       <a href="mailto:bkanaley5@gmail.com">Email me</a> ·
       <a href="https://www.linkedin.com/in/brendan-kanaley">LinkedIn</a> ·
-      <a href="projects.html">Portfolio</a>
+      <a href="projects.html">Portfolio</a> ·
+      <a href="cv.html">CV</a>
     </p>
   </div>
   <img src="images/51422858_85201_0832_XLarge.jpg"
@@ -109,48 +110,85 @@
     <h2>Education</h2>
     <h3>DePaul University</h3>
     <p class="subheader">
-      Bachelor of Science, Intelligent Systems Engineering<br>
-      Graduated June 2026 · GPA: 3.6
+      Bachelor of Science, Intelligent Systems Engineering · Minor in Mathematics<br>
+      Graduated June 2026 · Cum Laude · GPA: 3.686
     </p>
     <p>
       <strong>Relevant Coursework:</strong>
-      Electrical Engineering, Embedded Systems, Signal Processing,
-      Network Engineering, Mathematical Modeling, FPGA Programming, Machine Learning
+      Embedded Systems I &amp; II, Hardware Design with FPGA, Computer Systems I &amp; II,
+      Cyber-Physical Systems Engineering I–III, Networking for CPS, Mathematical Foundations of Autonomy,
+      Machine Learning, Mathematical Modeling, Linear Algebra, Probability &amp; Statistics,
+      Differential Equations
+    </p>
+    <p>
+      <strong>Honors:</strong> Graduated Cum Laude · Dean’s List, 2024–2026
     </p>
   </section>
 <section class="section">
-    <h2>Featured Projects</h2>
+    <h2>Engineering Projects</h2>
 
     <h3>Proof-of-Work Hardware Accelerator</h3>
-    <p class="subheader">FPGA • Verilog • Vivado</p>
+    <p class="subheader">FPGA • Verilog • Vivado · May–June 2026</p>
     <ul>
-        <li>Designed a custom Proof-of-Work mining accelerator in Verilog.</li>
-        <li>Implemented hardware and software miners and benchmarked performance on a NEORV32 processor.</li>
-        <li>Achieved approximately 200× speedup through FPGA acceleration.</li>
-        <li>Developed finite-state machines and combinational hash modules in Vivado.</li>
+        <li>Designed a custom Proof-of-Work mining accelerator in Verilog alongside a NEORV32 soft-core processor.</li>
+        <li>Built FSM-controlled (IDLE, BUSY, DONE) hash and nonce-search modules in Vivado.</li>
+        <li>Achieved roughly 200× speedup over the software miner (about 1 billion cycles down to 4.4 million on the hard test).</li>
     </ul>
-    <p><a href ="projects/pow-miner.html"> View project →</a></p>
+    <p><a href="projects/pow-miner.html">View project →</a></p>
 
     <h3>Aquatic Safety Alert System</h3>
-    <p class="subheader">Embedded Systems • Sensors • Microcontrollers</p>
+    <p class="subheader">Embedded Systems • ESP32 • DSP · Sep 2025–Mar 2026</p>
     <ul>
-        <li>Designed a swimmer safety monitoring system using embedded sensors.</li>
-        <li>Implemented real-time detection and alert functionality.</li>
-        <li>Integrated hardware and software for environmental monitoring.</li>
+        <li>Built an ESP32 device that listens for lifeguard whistles through an I2S MEMS microphone.</li>
+        <li>Ran a 16 kHz, 1024-sample FFT pipeline with dual-threshold detection in the 2.2–3 kHz band.</li>
+        <li>Sent Wi-Fi alerts to a live web dashboard; reached 80% detection accuracy at 5 m in pool tests.</li>
     </ul>
-    <p><a href ="projects/aquatic-safety.html"> View project →</a></p>
+    <p><a href="projects/aquatic-safety.html">View project →</a></p>
 
     <h3>Flight Arrival Delay Prediction</h3>
-    <p class="subheader">Machine Learning • Python • Scikit-Learn</p>
+    <p class="subheader">Machine Learning • Python • Scikit-Learn · May–June 2026</p>
     <ul>
-        <li>Analyzed a 3-million-record airline dataset.</li>
-        <li>Trained Random Forest, Decision Tree, Ridge, LASSO, and Linear Regression models.</li>
-        <li>Performed extensive feature engineering and model evaluation.</li>
+        <li>Analyzed about 3 million domestic flight records from 2019–2023.</li>
+        <li>Engineered cyclical, target-encoded and interaction features while avoiding post-flight data leakage.</li>
+        <li>Compared five regression models; Random Forest performed best with an RMSE of about 37.8 minutes.</li>
     </ul>
-    <p> <a href = "projects/flight-delay-ml.html"> View project →</a></p>
+    <p><a href="projects/flight-delay-ml.html">View project →</a></p>
+
+    <h3>Concurrent Producer-Consumer Queue</h3>
+    <p class="subheader">Systems Programming • C • POSIX Threads · Spring 2025</p>
+    <ul>
+        <li>Built bounded (circular array) and unbounded (linked list) thread-safe queues using mutexes and semaphores.</li>
+        <li>Benchmarked 1P1C and 4P4C workloads, reaching 2.2 million items/sec with zero lost or duplicated items.</li>
+        <li>Diagnosed contention and a CPU-time vs. wall-clock timing pitfall in the multithreaded results.</li>
+    </ul>
+    <p><a href="projects/concurrent-queue.html">View project →</a></p>
+
+    <h3>Custom Memory Pool Allocator</h3>
+    <p class="subheader">Systems Programming • C · Spring 2025</p>
+    <ul>
+        <li>Implemented a 256 KB memory pool with a first-fit free list, block splitting and 16-byte alignment.</li>
+        <li>Added coalescing of adjacent free blocks and a stress test designed to expose fragmentation.</li>
+    </ul>
+    <p><a href="projects/memory-allocator.html">View project →</a></p>
+
+    <h3>DC Motor Velocity &amp; Position Control</h3>
+    <p class="subheader">Control Systems • Simulink • PID · November 2025</p>
+    <ul>
+        <li>Modeled a DC motor in the Laplace domain and compared unity, P, PI and PID feedback controllers.</li>
+        <li>Tuned gains against step, ramp and sinusoidal references; PID gave the most accurate velocity tracking.</li>
+    </ul>
+    <p><a href="projects/velocity-control.html">Velocity control →</a> · <a href="projects/position-control.html">Position control →</a></p>
+
+    <h3>Rock–Paper–Scissors 1v1 Logic Decoder</h3>
+    <p class="subheader">Digital Logic · February 2024</p>
+    <ul>
+        <li>Designed a two-player game in discrete combinational logic, derived from full truth tables.</li>
+        <li>Added input latching and cheating detection with buzzer and LED alerts.</li>
+    </ul>
+    <p><a href="projects/rps-logic.html">View project →</a></p>
+
+    <p><a href="projects.html">See the full portfolio →</a></p>
 </section>
- 
-  </section>
 
 <section class="section skills">
   <h2>Technical Skills</h2>
@@ -164,11 +202,15 @@
     </li>
 
     <li><strong>Embedded Systems:</strong>
-      SPI, I2C, CAN, RTOS, Microcontroller Development
+      ESP32, Arduino, Nordic nRF, SPI, I2C, I2S, CAN, RTOS
     </li>
 
     <li><strong>Circuit Design:</strong>
       KiCad PCB Design, LTSpice, MATLAB, Simulink
+    </li>
+
+    <li><strong>Systems Programming:</strong>
+      POSIX Threads, Mutexes &amp; Semaphores, Memory Management
     </li>
 
     <li><strong>Machine Learning:</strong>
@@ -198,8 +240,8 @@
     </p>
      <ul>
        <li>Assisted in operation and instruction to DePaul Cyberlabs equipment including O-scopes, 3d printers, multimeters, signal generators, various simulation software, projectors. </li>
-       <li>Promoted and acted as ambassador for the Cyberlabs and Depaul's school of Computing and Digital Media giving tours, appearing in media for the school.</li>
-       <li>Installed power stations and performed safety schecks using grounding equipment.</li>
+       <li>Promoted and acted as ambassador for the Cyberlabs and DePaul's school of Computing and Digital Media giving tours, appearing in media for the school.</li>
+       <li>Installed power stations and performed safety checks using grounding equipment.</li>
      </ul>
     <h3>Lunch Heroes LLC</h3>
     <p class="subheader">
