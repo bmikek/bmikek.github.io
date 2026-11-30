@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CV | Brendan Kanaley</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Curriculum Vitae of Brendan Kanaley, Intelligent Systems Engineer (FPGA, Embedded Systems, Hardware Design)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #111;
+      --muted: #444;
+      --accent: #2b5d94;
+    }
+    * { box-sizing: border-box; }
+    html { background: #e9eaec; }
+    body {
+      font-family: "Noto Serif", Charter, "Bitstream Charter", Georgia, serif;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+      margin: 0;
+      padding: 24px 16px 48px;
+    }
+    .toolbar {
+      max-width: 8.5in;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+    }
+    .toolbar a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+    .toolbar a:hover { text-decoration: underline; }
+    .page {
+      background: #fff;
+      max-width: 8.5in;
+      margin: 0 auto;
+      padding: 0.7in 0.75in;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+    header { text-align: center; margin-bottom: 18px; }
+    header h1 {
+      font-size: 1.75em;
+      margin: 0;
+      line-height: 1.2;
+    }
+    header .title { font-size: 1.08em; margin: 0 0 8px; }
+    header p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h2 {
+      color: var(--accent);
+      font-size: 1.05em;
+      font-weight: 700;
+      margin: 16px 0 6px;
+      padding-bottom: 1px;
+      border-bottom: 1px solid var(--accent);
+    }
+    p { margin: 0; }
+    .edu {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .edu em { white-space: nowrap; }
+    .coursework {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 16px;
+    }
+    ul { margin: 0; padding-left: 1.1em; }
+    li { margin-bottom: 3px; }
+    li::marker { font-size: 0.85em; }
+    @media (max-width: 640px) {
+      body { padding: 12px 0 32px; font-size: 14px; }
+      .toolbar { padding: 0 16px; }
+      .page { padding: 28px 16px; box-shadow: none; }
+      .coursework { grid-template-columns: 1fr 1fr; }
+    }
+    @media print {
+      @page { size: letter; margin: 0.5in 0.7in; }
+      html, body { background: #fff; }
+      body { padding: 0; font-size: 10pt; line-height: 1.38; }
+      h2 { margin: 12px 0 5px; }
+      li { margin-bottom: 2px; }
+      .toolbar { display: none; }
+      .page { box-shadow: none; padding: 0; max-width: none; }
+      h2, li { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="toolbar">
+  <a href="index.html">← Back to Resume</a>
+  <span>
+    <a href="projects.html">Portfolio</a> ·
+    <a href="Brendan_Kanaley_CV.pdf">Download PDF</a>
+  </span>
+</nav>
+
+<main class="page">
+  <header>
+    <h1>Brendan Kanaley</h1>
+    <p class="title">Curriculum Vitae</p>
+    <p>Intelligent Systems Engineer | FPGA, Embedded Systems, Hardware Design</p>
+    <p>
+      <a href="mailto:bkanaley5@gmail.com">bkanaley5@gmail.com</a> |
+      <a href="https://bmikek.github.io">bmikek.github.io</a> |
+      <a href="https://www.linkedin.com/in/brendan-kanaley">linkedin.com/in/brendan-kanaley</a>
+    </p>
+  </header>
+
+  <section>
+    <h2>Education</h2>
+    <div class="edu">
+      <p><strong>DePaul University</strong> — B.S. Intelligent Systems Eng., Minor in Math | Cum Laude | GPA 3.686</p>
+      <em>June 2026</em>
+    </div>
+  </section>
+
+  <section>
+    <h2>Relevant Coursework</h2>
+    <div class="coursework">
+      <span>Embedded Systems I &amp; II</span>
+      <span>Hardware Design with FPGA</span>
+      <span>Computer Systems I &amp; II</span>
+      <span>Cyber-Physical Systems Eng. I–III</span>
+      <span>Networking for CPS</span>
+      <span>Math. Foundations of Autonomy</span>
+      <span>Machine Learning</span>
+      <span>Mathematical Modeling</span>
+      <span>Linear Algebra</span>
+      <span>Probability &amp; Statistics</span>
+      <span>Differential Equations</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Technical Skills</h2>
+    <ul>
+      <li><strong>Languages:</strong> Python, C/C++, Java, Verilog HDL</li>
+      <li><strong>FPGA &amp; Digital Design:</strong> Xilinx Vivado, RTL Design, FSM Design, AXI4-Lite</li>
+      <li><strong>Embedded Systems:</strong> ESP32, Arduino, Nordic nRF, I2C, SPI, I2S, RTOS</li>
+      <li><strong>Systems Programming:</strong> POSIX Threads, Mutexes &amp; Semaphores, Memory Management</li>
+      <li><strong>Analysis &amp; ML:</strong> Scikit-Learn, Pandas, Random Forests, Data Analysis</li>
+      <li><strong>Tools:</strong> KiCad, LTSpice, MATLAB/Simulink, Git, Linux, Saleae Logic Analyzer</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Selected Engineering Projects</h2>
+    <ul>
+      <li><strong><a href="projects/pow-miner.html">Proof-of-Work Hardware Accelerator</a>:</strong>
+        Designed a Verilog FPGA mining accelerator with FSM-controlled hash modules alongside a
+        NEORV32 soft-core; achieved ~200× speedup over the software implementation.</li>
+      <li><strong><a href="projects/aquatic-safety.html">Aquatic Safety Alert System</a>:</strong>
+        Built an ESP32 device that detects lifeguard whistles with real-time FFT analysis of I2S
+        microphone audio and sends Wi-Fi alerts; 80% detection accuracy at 5 m.</li>
+      <li><strong><a href="projects/flight-delay-ml.html">Flight Delay Analysis with Machine Learning</a>:</strong>
+        Analyzed 3M+ flight records; engineered features and compared Random Forest, Decision Tree,
+        Ridge, LASSO and linear regression models (best RMSE ≈ 37.8 min).</li>
+      <li><strong><a href="projects/concurrent-queue.html">Concurrent Producer-Consumer Queue</a>:</strong>
+        Built bounded and unbounded thread-safe queues in C with pthreads, mutexes and semaphores;
+        reached 2.2M items/sec with zero lost or duplicated items.</li>
+      <li><strong><a href="projects/velocity-control.html">DC Motor Closed-Loop Control</a>:</strong>
+        Modeled and tuned P, PI and PID controllers in Simulink for motor position and velocity;
+        PID gave the most accurate tracking of time-varying references.</li>
+      <li><strong>Class-B Amplifier with Three-Band Equalizer:</strong>
+        Designed and tested analog audio amplification and equalization circuitry.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Academic Honors</h2>
+    <ul>
+      <li>Graduated Cum Laude, DePaul University (2026)</li>
+      <li>Dean’s List, Fall–Spring Quarters, 2024–2026</li>
+    </ul>
+  </section>
+</main>
+
+</body>
+</html>
