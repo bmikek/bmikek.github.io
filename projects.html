@@ -207,6 +207,28 @@ embedded systems, machine learning, controls, and digital logic.
 } m_block;</pre>
 </div>
   </div>
+
+  <div class="project-card">
+  <h2>Concurrent Producer-Consumer Queue</h2>
+  <p class="tag">Systems Programming · C · Spring 2025</p>
+  <div class = "project-contents">
+    <p>
+    Thread-safe bounded and unbounded queues in C using mutexes and
+    semaphores, benchmarked under different thread counts.
+  </p>
+  <p>
+    <a href = "projects/concurrent-queue.html">View project →</a>
+  </p>
+  </div>
+<div class="project-image">
+  <pre style="margin:0; background:#1e1e2e; color:#e4e4ef; padding:10px 12px;
+              border-radius:10px; font-size:0.7em; line-height:1.4; text-align:left;">sem_wait(&amp;q-&gt;empty);
+pthread_mutex_lock(&amp;q-&gt;lock);
+q-&gt;items[q-&gt;rear] = item;
+pthread_mutex_unlock(&amp;q-&gt;lock);
+sem_post(&amp;q-&gt;full);</pre>
+</div>
+  </div>
   <p><em>More projects coming soon.</em></p>
 
 </body>
