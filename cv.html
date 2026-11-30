@@ -8,93 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
   <style>
-    :root {
-      --ink: #111;
-      --muted: #444;
-      --accent: #2b5d94;
-    }
-    * { box-sizing: border-box; }
-    html { background: #e9eaec; }
-    body {
-      font-family: "Noto Serif", Charter, "Bitstream Charter", Georgia, serif;
-      color: var(--ink);
-      font-size: 15px;
-      line-height: 1.45;
-      margin: 0;
-      padding: 24px 16px 48px;
-    }
-    .toolbar {
-      max-width: 8.5in;
-      margin: 0 auto 14px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-family: system-ui, sans-serif;
-      font-size: 14px;
-    }
-    .toolbar a {
-      color: #0066cc;
-      text-decoration: none;
-    }
-    .toolbar a:hover { text-decoration: underline; }
-    .page {
-      background: #fff;
-      max-width: 8.5in;
-      margin: 0 auto;
-      padding: 0.7in 0.75in;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-    }
-    header { text-align: center; margin-bottom: 18px; }
-    header h1 {
-      font-size: 1.75em;
-      margin: 0;
-      line-height: 1.2;
-    }
-    header .title { font-size: 1.08em; margin: 0 0 8px; }
-    header p { margin: 0; }
-    a { color: inherit; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    h2 {
-      color: var(--accent);
-      font-size: 1.05em;
-      font-weight: 700;
-      margin: 16px 0 6px;
-      padding-bottom: 1px;
-      border-bottom: 1px solid var(--accent);
-    }
-    p { margin: 0; }
-    .edu {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .edu em { white-space: nowrap; }
-    .coursework {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      column-gap: 16px;
-    }
-    ul { margin: 0; padding-left: 1.1em; }
-    li { margin-bottom: 3px; }
-    li::marker { font-size: 0.85em; }
-    @media (max-width: 640px) {
-      body { padding: 12px 0 32px; font-size: 14px; }
-      .toolbar { padding: 0 16px; }
-      .page { padding: 28px 16px; box-shadow: none; }
-      .coursework { grid-template-columns: 1fr 1fr; }
-    }
+    .toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; border-bottom: 3px double #000; }
+    .page header { text-align: center; } .page header p { margin: 0; }
+    .edu { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .coursework { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+    @media (max-width: 600px) { .coursework { grid-template-columns: 1fr 1fr; } }
     @media print {
-      @page { size: letter; margin: 0.5in 0.7in; }
-      html, body { background: #fff; }
-      body { padding: 0; font-size: 10pt; line-height: 1.38; }
-      h2 { margin: 12px 0 5px; }
-      li { margin-bottom: 2px; }
+      @page { size: letter; margin: .5in .7in; }
+      body { background: #fff; max-width: none; margin: 0; font-size: 10.5pt; }
       .toolbar { display: none; }
-      .page { box-shadow: none; padding: 0; max-width: none; }
-      h2, li { break-inside: avoid; }
+      h2 { background: none; color: #1f4d2b; border-bottom: 1px solid #1f4d2b; padding: 0; }
+      a { color: #000; text-decoration: none; } h2, li { break-inside: avoid; }
     }
   </style>
 </head>
