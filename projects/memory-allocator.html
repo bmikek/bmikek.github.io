@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Memory Pool Allocator in C</title>
+<style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+    h1, h2, h3 { margin-top: 1.5em; }
+    ul { margin-top: 0.5em; }
+    a { color: #0066cc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .tag { font-size: 0.9em; color: #555; margin-top: -0.6em; }
+    pre {
+        background: #1e1e2e;
+        color: #e4e4ef;
+        padding: 16px 20px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 0.88em;
+        line-height: 1.5;
+    }
+    code { font-family: ui-monospace, Consolas, "Courier New", monospace; }
+    p code, li code {
+        background: #f0f0f4;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.92em;
+    }
+    .cm { color: #8a8fa8; }
+    .kw { color: #c792ea; }
+    .ty { color: #82aaff; }
+    .st { color: #c3e88d; }
+    .nu { color: #f78c6c; }
+    .caption { font-size: 0.85em; color: #666; margin-top: -0.6em; }
+    .output {
+        background: #f6f8fa;
+        border-left: 4px solid #0066cc;
+        padding: 10px 16px;
+        border-radius: 6px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.9em;
+    }
+    .output.fail { border-left-color: #d9534f; }
+    .output.pass { border-left-color: #2e9d4f; }
+</style>
+</head>
+<body>
+
+<div class="project-page">
+    <a href = "https://bmikek.github.io/projects.html">← Back to Projects</a>
+    <h1>Custom Memory Pool Allocator in C</h1>
+    <p class="tag">CSC 374 Computer Systems · Spring 2025</p>
+
+<pre><code><span class="ty">typedef struct</span> m_block {
+    <span class="ty">size_t</span> size;            <span class="cm">// Size of the block</span>
+    <span class="ty">struct</span> m_block* next;   <span class="cm">// Pointer to the next free block</span>
+} m_block;
+
+<span class="ty">typedef struct</span> m_pool {
+    <span class="ty">size_t</span> pool_size;       <span class="cm">// Total size of the pool</span>
+    m_block* free_list;     <span class="cm">// Pointer to the first free block</span>
+    <span class="ty">char</span>* pool;             <span class="cm">// Pointer to the actual memory pool</span>
+} m_pool;</code></pre>
+    <p class="caption">Every block in the pool starts with a small header that records its size and links it into the free list.</p>
+
+    <h2>Project Overview</h2>
+
+    <p>
+        This project implements a memory pool allocator: a custom memory
+        management system that reserves one large chunk of memory up front
+        and then hands out and takes back pieces of it manually, instead of
+        calling <code>malloc()</code> and <code>free()</code> for every request.
+    </p>
+
+    <p>
+        The goal was to understand how dynamic memory allocation works under
+        the hood. The allocator supports variable block sizes, keeps free
+        blocks in a linked list, splits blocks that are larger than a request,
+        aligns every allocation to 16 bytes, and coalesces adjacent free
+        blocks to fight external fragmentation (the extra credit portion).
+    </p>
+
+    <h2>Design</h2>
+
+    <ul>
+        <li>256 KB pool reserved once with <code>malloc()</code></li>
+        <li>Singly linked free list of <code>m_block</code> headers</li>
+        <li>First-fit search for a block large enough for the request</li>
+        <li>Block splitting so leftover space stays available</li>
+        <li>16-byte alignment on every allocation</li>
+        <li>Coalescing of neighboring free blocks on free</li>
+    </ul>
+
+    <h3>16-byte alignment</h3>
+    <p>
+        Every requested size is rounded up to the next multiple of 16 with a
+        bit mask, so each block the allocator returns is properly aligned.
+    </p>
+<pre><code><span class="kw">#define</span> ALIGNMENT <span class="nu">16</span>
+<span class="kw">#define</span> ALIGN(size) (((size) + (ALIGNMENT - <span class="nu">1</span>)) &amp; ~(ALIGNMENT - <span class="nu">1</span>))</code></pre>
+
+    <h3>Allocating: <code>pool_alloc</code></h3>
+    <p>
+        The allocator walks the free list until it finds a block that is big
+        enough. If that block has room left over for another header, it is
+        split: the front part goes to the caller, and the remainder becomes a
+        new free block that takes its place in the list. If the fit is close
+        to exact, the whole block is simply unlinked. The pointer handed back
+        to the caller sits just past the header.
+    </p>
+<pre><code><span class="ty">void</span>* pool_alloc(m_pool* pool, <span class="ty">size_t</span> size) {
+  size = ALIGN(size);
+  m_block *prev = <span class="nu">NULL</span>;
+  m_block *current = pool-&gt;free_list;
+  <span class="kw">while</span> (current != <span class="nu">NULL</span>) {
+    <span class="kw">if</span> (current-&gt;size &gt;= size) {
+      <span class="kw">if</span> (current-&gt;size &gt;= size + <span class="kw">sizeof</span>(m_block)) {
+        <span class="cm">// Split: carve the request off the front, keep the rest free</span>
+        m_block *new_block = (m_block*)((<span class="ty">char</span>*)current + <span class="kw">sizeof</span>(m_block) + size);
+        new_block-&gt;size = current-&gt;size - size - <span class="kw">sizeof</span>(m_block);
+        new_block-&gt;next = current-&gt;next;
+        current-&gt;size = size;
+        current-&gt;next = <span class="nu">NULL</span>;
+        <span class="kw">if</span> (prev) prev-&gt;next = new_block;
+        <span class="kw">else</span>      pool-&gt;free_list = new_block;
+      } <span class="kw">else</span> {
+        <span class="cm">// Close fit: unlink the whole block</span>
+        <span class="kw">if</span> (prev) prev-&gt;next = current-&gt;next;
+        <span class="kw">else</span>      pool-&gt;free_list = current-&gt;next;
+      }
+      <span class="kw">return</span> (<span class="ty">void</span>*)((<span class="ty">char</span>*)current + <span class="kw">sizeof</span>(m_block));
+    }
+    prev = current;
+    current = current-&gt;next;
+  }
+}</code></pre>
+
+    <h3>Freeing and coalescing: <code>pool_free</code></h3>
+    <p>
+        The pointer passed to <code>pool_free</code> points at user memory, so
+        the function steps back by one header to find the block, then pushes
+        it onto the front of the free list. For the extra credit, it then
+        walks the list and merges any block whose end lines up exactly with
+        the start of the next block, combining them into one larger free block.
+    </p>
+<pre><code><span class="ty">void</span> pool_free(m_pool* pool, <span class="ty">void</span>* ptr) {
+  <span class="kw">if</span> (!ptr) <span class="kw">return</span>;
+  m_block *free_block = (m_block*)((<span class="ty">char</span>*)ptr - <span class="kw">sizeof</span>(m_block));
+  free_block-&gt;next = pool-&gt;free_list;
+  pool-&gt;free_list = free_block;
+
+  <span class="cm">// Coalesce: merge blocks that sit back to back in memory</span>
+  m_block *current = pool-&gt;free_list;
+  <span class="kw">while</span> (current &amp;&amp; current-&gt;next) {
+    <span class="ty">char</span>* end_of_current = (<span class="ty">char</span>*)current + <span class="kw">sizeof</span>(m_block) + current-&gt;size;
+    <span class="kw">if</span> (end_of_current == (<span class="ty">char</span>*)current-&gt;next) {
+      current-&gt;size += <span class="kw">sizeof</span>(m_block) + current-&gt;next-&gt;size;
+      current-&gt;next = current-&gt;next-&gt;next;
+    } <span class="kw">else</span> {
+      current = current-&gt;next;
+    }
+  }
+}</code></pre>
+
+    <h2>Testing and Results</h2>
+
+    <p>
+        The test program allocates 900 blocks that alternate between 32 and
+        512 bytes, frees the first 500 to deliberately fragment the pool, and
+        then asks for one 8 KB block. That request only succeeds if the freed
+        neighbors were merged back into a large contiguous region.
+    </p>
+
+    <ul>
+        <li>All 900 mixed-size allocations succeeded with no segmentation faults</li>
+        <li>Block splitting and 16-byte alignment worked as designed</li>
+        <li>The 8 KB request after fragmentation was the real test of coalescing</li>
+    </ul>
+
+    <p>Running the submitted version produced:</p>
+    <p class="output fail">Large block allocation failed due to fragmentation! Coalescing required.</p>
+
+    <h3>What I learned</h3>
+    <p>
+        Revisiting the code showed why. Freed blocks are pushed onto the
+        <em>front</em> of the list, so blocks freed in increasing address order
+        end up linked in decreasing order. The merge check only looks forward
+        (does this block end where the next one starts?), so neighbors that
+        really are adjacent in memory never get compared in the right
+        direction. Inserting each freed block in address order fixes it:
+    </p>
+<pre><code><span class="cm">// Insert the freed block in address order instead of at the head</span>
+m_block *prev = <span class="nu">NULL</span>, *cur = pool-&gt;free_list;
+<span class="kw">while</span> (cur &amp;&amp; cur &lt; free_block) { prev = cur; cur = cur-&gt;next; }
+free_block-&gt;next = cur;
+<span class="kw">if</span> (prev) prev-&gt;next = free_block;
+<span class="kw">else</span>      pool-&gt;free_list = free_block;</code></pre>
+    <p class="output pass">Large block allocated successfully! Coalescing is working.</p>
+    <p>
+        It was a good lesson that the order of a data structure can matter as
+        much as the logic that runs over it, and that a test designed to fail
+        loudly is worth having.
+    </p>
+
+    <h2>Skills Demonstrated</h2>
+
+    <ul>
+        <li>C Programming</li>
+        <li>Dynamic Memory Management</li>
+        <li>Pointer Arithmetic</li>
+        <li>Linked Lists</li>
+        <li>Memory Alignment</li>
+        <li>Fragmentation and Coalescing</li>
+        <li>Linux Development and Makefiles</li>
+    </ul>
+
+</div>
+
+</body>
+</html>
