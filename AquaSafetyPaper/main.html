@@ -180,6 +180,17 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .fig-svg { display: block; width: 100%; height: auto; max-width: 620px; margin: 0 auto; }
+    figure { text-align: center; }
+    figcaption { font-size: 0.9em; }
+    p.eq { display: flex; align-items: center; gap: 1em; }
+    p.eq math { flex: 1; min-width: 0; overflow-x: auto; }
+    p.eq .eqno { flex: none; }
+    span.citation a { text-decoration: none; }
+    ol.references { list-style: none; padding-left: 0; font-size: 0.9em; }
+    ol.references li { display: flex; gap: 0.6em; margin-bottom: 0.6em; overflow-wrap: anywhere; }
+    ol.references .refnum { flex: none; width: 2.2em; }
+    ol.references li:target { background: #fff6c2; }
   </style>
 </head>
 <body>
@@ -221,7 +232,7 @@ dimensions suggests practical viability for augmenting lifeguard
 surveillance capabilities.</p>
 </div>
 </header>
-<h1 id="introduction">INTRODUCTION</h1>
+<h1 id="introduction">I. INTRODUCTION</h1>
 <p>Lifeguards face significant cognitive and physical demands when
 monitoring aquatic environments, requiring sustained attention to detect
 potential drowning incidents among dozens or hundreds of patrons. The
@@ -229,7 +240,7 @@ National Lifeguard Association reports that drowning remains a leading
 cause of unintentional death worldwide, with pool environments
 presenting unique challenges for surveillance due to water surface
 glare, patron density, and the subtle nature of drowning indicators
-<span class="citation" data-cites="worldhealth"></span>. While visual
+<span class="citation" data-cites="worldhealth"><a href="#ref-1">[1]</a></span>. While visual
 surveillance remains the primary method of drowning prevention, auditory
 cues—particularly whistle blows—serve as critical communication tools
 for coordinating emergency response. The whistle has long been the
@@ -245,28 +256,25 @@ suitable for deployment in public spaces. The ESP32 family of
 microcontrollers, with its integrated WiFi and Bluetooth capabilities
 and support for DSP libraries, offers a compelling platform for such
 applications. Prior work has demonstrated the feasibility of using
-FFT-based analysis for sound classification in urban environments <span
-class="citation" data-cites="espDsp"></span>, but applications specific
+FFT-based analysis for sound classification in urban environments <span class="citation" data-cites="espDsp"><a href="#ref-2">[2]</a></span>, but applications specific
 to aquatic safety remain underexplored.</p>
 <p>Threshold-based spectral detection has been applied to a range of
 safety-critical acoustic events beyond whistle detection. Emergency
 vehicle siren detectors, for instance, commonly rely on monitoring
 energy within a fixed, narrow frequency band associated with the target
 signal, on the basis that this band is unlikely to contain significant
-energy from ordinary environmental sounds <span class="citation"
-data-cites="emergency_vehicle_patent_2019"></span>. More recent hardware
+energy from ordinary environmental sounds <span class="citation" data-cites="emergency_vehicle_patent_2019"><a href="#ref-3">[3]</a></span>. More recent hardware
 implementations have moved away from machine-learning pipelines in favor
 of low-complexity, fixed-threshold detectors: one such siren detector,
 evaluated on over 1,000 r eal-world recordings, reports a Matthews
 correlation coefficient (effective binary classifier performance metric
 ranging from -1 to 1) of 0.899 using a simple envelope-based,
-threshold-crossing design rather than a trained classifier <span
-class="citation" data-cites="sym18010152"></span>. These results suggest
+threshold-crossing design rather than a trained classifier <span class="citation" data-cites="sym18010152"><a href="#ref-4">[4]</a></span>. These results suggest
 that carefully tuned threshold-based methods remain competitive with
 learned approaches for narrowband, well-characterized acoustic
 signatures such as whistles and sirens, motivating the threshold-based
 design adopted in this work.</p>
-<h1 id="problem-statement">PROBLEM STATEMENT</h1>
+<h1 id="problem-statement">II. PROBLEM STATEMENT</h1>
 <p>Public swimming pools require an automated system capable of reliably
 detecting lifeguard whistle signals in real time. Upon detection, the
 system must immediately notify relevant personnel so that they can
@@ -274,7 +282,7 @@ respond promptly to the situation. To support flexible deployment across
 various pool environments, the device must be self-contained and require
 minimal installation effort. Finally, robust inter-device communication
 is essential to ensure alert propagation across the facility.</p>
-<h1 id="proposed-solution">PROPOSED SOLUTION</h1>
+<h1 id="proposed-solution">III. PROPOSED SOLUTION</h1>
 <p>This paper describes the development of a lifeguard-assisting whistle
 detection device that addresses these gaps. The system continuously
 monitors ambient audio using a digital MEMS microphone, performs
@@ -285,39 +293,33 @@ augmenting the monitoring activity done by human staff and ensuring that
 distress signals are not missed due to environmental or attentional
 factors. First, a 16 kHz sampling rate is chosen to ensure adequate
 frequency resolution for whistle detection (up to 8 kHz) using Nyquist
-sampling theorem <span class="citation" data-cites="nyquist"></span>.
+sampling theorem <span class="citation" data-cites="nyquist"><a href="#ref-5">[5]</a></span>.
 Second, the application of the Fast Fourier Transform algorithm, enables
 real-time conversion of time-domain audio signals to frequency-domain
-representations <span class="citation" data-cites="oppenheim"></span>,
+representations <span class="citation" data-cites="oppenheim"><a href="#ref-6">[6]</a></span>,
 allowing the system to isolate the characteristic frequency signature of
 a whistle.</p>
 <p>Beyond the engineering domain, this work incorporates insights from
-human factors psychology regarding attention and alert fatigue <span
-class="citation" data-cites="AlertFatigue"></span>. The detection
+human factors psychology regarding attention and alert fatigue <span class="citation" data-cites="AlertFatigue"><a href="#ref-7">[7]</a></span>. The detection
 algorithm employs a dual-threshold approach—requiring both sufficient
 absolute energy in the whistle frequency band and a minimum ratio of
 whistle energy to total audio energy—to minimize false positives. This
 design decision reflects an understanding that excessive false alarms
 would undermine lifeguard trust in the system and lead to alarm
 desensitization, a well-documented phenomenon in safety-critical
-applications <span class="citation"
-data-cites="parasuraman"></span>.</p>
-<h1 id="solution-design-and-implementation">SOLUTION DESIGN AND
-IMPLEMENTATION</h1>
+applications <span class="citation" data-cites="parasuraman"><a href="#ref-8">[8]</a></span>.</p>
+<h1 id="solution-design-and-implementation">IV. SOLUTION DESIGN AND IMPLEMENTATION</h1>
 <p>The whistle detection system was implemented using a modular
 architecture that separates hardware configuration, signal processing,
 and detection logic.</p>
-<h3 id="hardware-configuration">HARDWARE CONFIGURATION</h3>
-<p>The system is built around the ESP32-WROVER development board <span
-class="citation" data-cites="esp32"></span> as a sufficient processor
+<h3 id="hardware-configuration">1) HARDWARE CONFIGURATION</h3>
+<p>The system is built around the ESP32-WROVER development board <span class="citation" data-cites="esp32"><a href="#ref-9">[9]</a></span> as a sufficient processor
 for real-time FFT computation. Audio capture is performed using an
-INMP441 digital MEMS microphone <span class="citation"
-data-cites="inmp441"></span>, selected for its I2S interface <span
-class="citation" data-cites="nxp2022i2s"></span>, which simplifies audio
+INMP441 digital MEMS microphone <span class="citation" data-cites="inmp441"><a href="#ref-10">[10]</a></span>, selected for its I2S interface <span class="citation" data-cites="nxp2022i2s"><a href="#ref-11">[11]</a></span>, which simplifies audio
 acquisition without requiring external analog-to-digital conversion.</p>
 <div id="tab:hardware">
 <table>
-<caption>Hardware Component Specifications</caption>
+<caption>TABLE I: Hardware Component Specifications</caption>
 <thead>
 <tr>
 <th style="text-align: left;"><strong>Component</strong></th>
@@ -348,12 +350,11 @@ acquisition without requiring external analog-to-digital conversion.</p>
 </tbody>
 </table>
 </div>
-<p><span id="tab:hardware" data-label="tab:hardware"></span></p>
 <p>The I2S interface was configured in master mode with 32-bit samples,
 left-channel only capture, and a DMA buffer size of 512 samples across 8
 buffers. This configuration ensures continuous audio streaming while
 maintaining low latency for real-time processing.</p>
-<h3 id="signal-processing-pipeline">SIGNAL PROCESSING PIPELINE</h3>
+<h3 id="signal-processing-pipeline">2) SIGNAL PROCESSING PIPELINE</h3>
 <p>The core of the system’s detection capability lies in its real-time
 signal processing pipeline, which transforms raw audio samples into
 frequency-domain representations suitable for whistle identification.
@@ -361,26 +362,27 @@ Figure <a href="#fig:pipeline" data-reference-type="ref"
 data-reference="fig:pipeline">1</a> illustrates the complete processing
 flow.</p>
 <figure id="fig:pipeline" data-latex-placement="t">
-
-<figcaption>Real-time audio signal processing pipeline</figcaption>
+<svg class="fig-svg" viewBox="0 0 760 110" role="img" aria-label="Pipeline: I2S Capture, Windowing, FFT, Magnitude, Detection">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+<g font-family="sans-serif" font-size="14" text-anchor="middle" fill="#1a1a1a">
+<rect x="10" y="25" width="120" height="44" rx="6" fill="#e8eefc" stroke="#1a1a1a"/><text x="70" y="52">I2S Capture</text><rect x="165" y="25" width="120" height="44" rx="6" fill="#e8eefc" stroke="#1a1a1a"/><text x="225" y="52">Windowing</text><rect x="320" y="25" width="120" height="44" rx="6" fill="#e8eefc" stroke="#1a1a1a"/><text x="380" y="52">FFT</text><rect x="475" y="25" width="120" height="44" rx="6" fill="#e8eefc" stroke="#1a1a1a"/><text x="535" y="52">Magnitude</text><rect x="630" y="25" width="120" height="44" rx="6" fill="#e8eefc" stroke="#1a1a1a"/><text x="690" y="52">Detection</text><line x1="130" y1="47" x2="163" y2="47" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/><line x1="285" y1="47" x2="318" y2="47" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/><line x1="440" y1="47" x2="473" y2="47" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/><line x1="595" y1="47" x2="628" y2="47" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#ah)"/><text x="70" y="95" font-size="12" font-style="italic">raw samples</text><text x="225" y="95" font-size="12" font-style="italic">windowed</text><text x="380" y="95" font-size="12" font-style="italic">frequency domain</text><text x="535" y="95" font-size="12" font-style="italic">|Y| result</text><text x="690" y="95" font-size="12" font-style="italic">whistle?</text>
+</g></svg>
+<figcaption>Fig. 1: Real-time audio signal processing pipeline</figcaption>
 </figure>
-<h3 id="audio-capture-and-pre-processing">AUDIO CAPTURE AND
-PRE-PROCESSING</h3>
+<h3 id="audio-capture-and-pre-processing">3) AUDIO CAPTURE AND PRE-PROCESSING</h3>
 <p>The system captures audio in chunks of 1024 samples at a 16 kHz
 sampling rate, yielding a frequency resolution of 15.625 Hz per bin
 (calculated as sample rate divided by chunk size). The Nyquist frequency
 for this configuration is 8 kHz, which provides sufficient bandwidth to
-capture whistle up to the fourth harmonic <span class="citation"
-data-cites="nyquist"></span>.</p>
+capture whistle up to the fourth harmonic <span class="citation" data-cites="nyquist"><a href="#ref-5">[5]</a></span>.</p>
 <p>The raw 32-bit samples from the INMP441 microphone contain only 18
 bits of valid audio data. A right shift by 14 bits converts these values
 to the appropriate range for floating-point processing while preserving
 the full dynamic range of the microphone.</p>
-<p>The Hanning window <span class="citation"
-data-cites="hanningWin"></span>
+<p>The Hanning window <span class="citation" data-cites="hanningWin"><a href="#ref-12">[12]</a></span>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">w[n]</annotation></semantics></math>,
 defined in Eq. <a href="#eq:hanning" data-reference-type="ref"
-data-reference="eq:hanning">[eq:hanning]</a>, is applied element-wise to
+data-reference="eq:hanning">1</a>, is applied element-wise to
 the incoming audio signal
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">y[n]</annotation></semantics></math>
 prior to spectral analysis, with its coefficients precomputed using the
@@ -393,22 +395,21 @@ both endpoints of each
 chunk, thereby minimizing spectral leakage that would otherwise arise
 from the implicit discontinuities introduced by treating a finite-length
 segment of a continuous signal as periodic.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi mathvariant="normal">cos</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
+<p class="eq" id="eq:hanning"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi mathvariant="normal">cos</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
     w[n] = 0.5 \left(1 - \cos\left(\frac{2\pi n}{N-1}\right)\right), \quad n = 0, 1, \dots, N-1
     \label{eq:hanning}
-\end{equation}</annotation></semantics></math></p>
-<h3 id="frequency-analysis">FREQUENCY ANALYSIS</h3>
+\end{equation}</annotation></semantics></math><span class="eqno">(1)</span></p>
+<h3 id="frequency-analysis">4) FREQUENCY ANALYSIS</h3>
 <p>The frequency analysis is performed using the Espressif Digital
 Signal Processing (ESP-DSP) library, which provides hardware-optimized
 FFT implementations tailored for the ESP32’s architecture. The library’s
 <code>dsps_fft2r_fc32</code> function computes a complex-to-complex FFT,
-operating on interleaved real and imaginary arrays <span
-class="citation" data-cites="YAN_2025"></span>. The windowed signal is
+operating on interleaved real and imaginary arrays <span class="citation" data-cites="YAN_2025"><a href="#ref-13">[13]</a></span>. The windowed signal is
 then transformed into the frequency domain using this <code>FFT2R</code>
 function, yielding the complex spectrum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">Y[k]</annotation></semantics></math>
 as shown in Eq. <a href="#eq:fft" data-reference-type="ref"
-data-reference="eq:fft">[eq:fft]</a>. Since the <code>FFT2R</code>
+data-reference="eq:fft">2</a>. Since the <code>FFT2R</code>
 algorithm produces its output in bit-reversed order, a bit-reversal
 permutation is applied to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">Y[k]</annotation></semantics></math>,
@@ -419,9 +420,9 @@ is remapped to the index obtained by reversing its
 binary representation, producing the correctly ordered spectrum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">Y_{\text{br}}[k]</annotation></semantics></math>
 as given in Eq. <a href="#eq:bitrev" data-reference-type="ref"
-data-reference="eq:bitrev">[eq:bitrev]</a>. The magnitude of the complex
+data-reference="eq:bitrev">3</a>. The magnitude of the complex
 spectrum is then computed via Eq. <a href="#eq:real"
-data-reference-type="ref" data-reference="eq:real">[eq:real]</a> by
+data-reference-type="ref" data-reference="eq:real">4</a> by
 taking the Euclidean norm of the real and imaginary components of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">Y_{\text{br}}[k]</annotation></semantics></math>,
 yielding the real-valued magnitude spectrum
@@ -431,7 +432,7 @@ Finally,
 is normalized by the chunk size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 (Eq. <a href="#eq:norm" data-reference-type="ref"
-data-reference="eq:norm">[eq:norm]</a>), producing the scaled magnitude
+data-reference="eq:norm">5</a>), producing the scaled magnitude
 spectrum
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\hat{Y}[k]</annotation></semantics></math>
 over the first
@@ -439,30 +440,31 @@ over the first
 frequency bins, discarding the redundant upper half of the spectrum
 which is a mirror image of the lower half due to the real-valued nature
 of the input signal.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mtext mathvariant="normal">FFT2R</mtext><mrow><mo stretchy="true" form="prefix">{</mo><mi>y</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>⋅</mo><mi>w</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">}</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
+<p class="eq" id="eq:fft"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mtext mathvariant="normal">FFT2R</mtext><mrow><mo stretchy="true" form="prefix">{</mo><mi>y</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo>⋅</mo><mi>w</mi><mo stretchy="false" form="prefix">[</mo><mi>n</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">}</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
     Y[k] = \text{FFT2R}\left\{ y[n] \cdot w[n] \right\}, \quad k = 0, 1, \dots, N-1
     \label{eq:fft}
-\end{equation}</annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtext mathvariant="normal">bitrev</mtext><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>,</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
+\end{equation}</annotation></semantics></math><span class="eqno">(2)</span></p>
+<p class="eq" id="eq:bitrev"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtext mathvariant="normal">bitrev</mtext><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>,</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>N</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\begin{equation}
     Y_{\text{br}}[k] = Y\left[\text{bitrev}(k, \log_2 N)\right], 
     \label{eq:bitrev}
-\end{equation}</annotation></semantics></math> where
+\end{equation}</annotation></semantics></math><span class="eqno">(3)</span></p>
+<p> where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="monospace">𝚋𝚒𝚝𝚛𝚎𝚟</mtext><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>,</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>2</mn></msub><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\texttt{bitrev}(k, \log_2 N)</annotation></semantics></math>
 reverses the binary bits of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">real</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msqrt><mrow><mrow><mi mathvariant="normal">Re</mi><mo>&#8289;</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Im</mi><mo>&#8289;</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\begin{equation}
+<p class="eq" id="eq:real"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mtext mathvariant="normal">real</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><msqrt><mrow><mrow><mi mathvariant="normal">Re</mi><mo>&#8289;</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mi mathvariant="normal">Im</mi><mo>&#8289;</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>Y</mi><mtext mathvariant="normal">br</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\begin{equation}
     Y_{\text{real}}[k] = \sqrt{\operatorname{Re}\left(Y_{\text{br}}[k]\right)^2 + \operatorname{Im}\left(Y_{\text{br}}[k]\right)^2}
     \label{eq:real}
-\end{equation}</annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mtext mathvariant="normal">real</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><mi>N</mi></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mfrac><mi>N</mi><mn>2</mn></mfrac><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
+\end{equation}</annotation></semantics></math><span class="eqno">(4)</span></p>
+<p class="eq" id="eq:norm"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Y</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mrow><msub><mi>Y</mi><mtext mathvariant="normal">real</mtext></msub><mo stretchy="false" form="prefix">[</mo><mi>k</mi><mo stretchy="false" form="postfix">]</mo></mrow><mi>N</mi></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mfrac><mi>N</mi><mn>2</mn></mfrac><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\begin{equation}
     \hat{Y}[k] = \frac{Y_{\text{real}}[k]}{N}, \quad k = 0, 1, \dots, \frac{N}{2} - 1
     \label{eq:norm}
-\end{equation}</annotation></semantics></math></p>
+\end{equation}</annotation></semantics></math><span class="eqno">(5)</span></p>
 <p>The bit-reversal operation reorders the FFT output into natural
 frequency order, and the complex-to-real conversion extracts the real
 components. The magnitude calculation normalizes by the chunk size to
 maintain consistent scaling across different buffer sizes.</p>
-<h3 id="detection-algorithm">DETECTION ALGORITHM</h3>
+<h3 id="detection-algorithm">5) DETECTION ALGORITHM</h3>
 <p>The detection algorithm employs a dual-threshold approach—requiring
 both sufficient absolute energy in the whistle frequency band and a
 minimum ratio of whistle energy to total audio energy—to minimize false
@@ -470,13 +472,28 @@ positives, a structure that mirrors prior threshold-based acoustic event
 detectors. Similar two-stage designs have been used for gunshot
 detection, where an initial amplitude threshold flags a candidate event
 and a subsequent analysis of energy distribution across frequency bands
-is used to reject false positives before confirming detection <span
-class="citation" data-cites="gunshot_patent_2022"></span>. The present
+is used to reject false positives before confirming detection <span class="citation" data-cites="gunshot_patent_2022"><a href="#ref-14">[14]</a></span>. The present
 work adapts this general pattern, amplitude gating followed by
 spectral-ratio verification, to the whistle detection problem.</p>
 <figure id="fig:bands" data-latex-placement="ht">
-
-<figcaption>Frequency band divisions showing whistle detection region
+<svg class="fig-svg" viewBox="0 0 680 260" role="img" aria-label="Frequency bands: bass, mid, whistle band 2000-4000 Hz with whistle peak, high, very high">
+<g font-family="sans-serif" font-size="13" fill="#1a1a1a">
+<line x1="60" y1="210" x2="560" y2="210" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="60" y1="210" x2="60" y2="30" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="60" y="22" text-anchor="middle">Magnitude</text>
+<text x="565" y="214">Frequency (Hz)</text>
+<rect x="62" y="90" width="78" height="120" fill="#c7c9f5" stroke="#9a9ce0"/>
+<rect x="140" y="110" width="98" height="100" fill="#b1b4ef" stroke="#9a9ce0"/>
+<rect x="238" y="60" width="98" height="150" fill="#9cf59c" stroke="#5fc45f"/>
+<rect x="336" y="150" width="118" height="60" fill="#c7c9f5" stroke="#9a9ce0"/>
+<rect x="454" y="190" width="58" height="20" fill="#e3e4fa" stroke="#c7c9f5"/>
+<line x1="312" y1="58" x2="312" y2="210" stroke="#e00000" stroke-width="3"/>
+<text x="300" y="50" text-anchor="middle" fill="#e00000">Whistle Peak</text>
+<line x1="140" y1="40" x2="140" y2="210" stroke="#1a1a1a" stroke-dasharray="4 4"/><line x1="238" y1="40" x2="238" y2="210" stroke="#1a1a1a" stroke-dasharray="4 4"/><line x1="336" y1="40" x2="336" y2="210" stroke="#1a1a1a" stroke-dasharray="4 4"/><line x1="454" y1="40" x2="454" y2="210" stroke="#1a1a1a" stroke-dasharray="4 4"/>
+<g font-size="12" text-anchor="middle"><text x="101" y="105">Bass</text><text x="189" y="125">Mid</text><text x="273" y="140">Whistle</text><text x="273" y="156">Band</text><text x="395" y="165">High</text><text x="483" y="185">VHigh</text></g>
+<text x="62" y="228" text-anchor="middle">20</text><text x="140" y="228" text-anchor="middle">250</text><text x="238" y="228" text-anchor="middle">2000</text><text x="336" y="228" text-anchor="middle">6000</text><text x="454" y="228" text-anchor="middle">12000</text>
+</g></svg>
+<figcaption>Fig. 2: Frequency band divisions showing whistle detection region
 (2000-4000 Hz)</figcaption>
 </figure>
 <p>The algorithm first sums the energy in the whistle frequency band
@@ -497,13 +514,13 @@ i = 0, 1, …,
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mstyle displaystyle="true"><mfrac><msub><mi>M</mi><mtext mathvariant="normal">whistle</mtext></msub><msub><mi>M</mi><mtext mathvariant="normal">total</mtext></msub></mfrac></mstyle></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>M</mi><mtext mathvariant="normal">total</mtext></msub><mo>&gt;</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\begin{equation*}
     r = \begin{cases} \dfrac{M_{\text{whistle}}}{M_{\text{total}}} &amp; \text{if } M_{\text{total}} &gt; 0 \\ 0 &amp; \text{otherwise} \end{cases}
 \end{equation*}</annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Alert</mtext><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>M</mi><mtext mathvariant="normal">whistle</mtext></msub><mo>&gt;</mo><mi>τ</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> and </mtext><mspace width="0.333em"></mspace></mrow><mi>r</mi><mo>&gt;</mo><mn>0.3</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
+<p class="eq" id="eq:dual_thresh"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Alert</mtext><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mrow><mtext mathvariant="normal">if </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>M</mi><mtext mathvariant="normal">whistle</mtext></msub><mo>&gt;</mo><mi>τ</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> and </mtext><mspace width="0.333em"></mspace></mrow><mi>r</mi><mo>&gt;</mo><mn>0.3</mn></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">otherwise</mtext></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">\begin{equation}
     \text{Alert} = \begin{cases} 1 &amp; \text{if } M_{\text{whistle}} &gt; \tau \text{ and } r &gt; 0.3 \\ 0 &amp; \text{otherwise} \end{cases}
     \label{eq:dual_thresh}
-\end{equation}</annotation></semantics></math></p>
+\end{equation}</annotation></semantics></math><span class="eqno">(6)</span></p>
 <p>The specific structure of Eq. <a href="#eq:dual_thresh"
 data-reference-type="ref"
-data-reference="eq:dual_thresh">[eq:dual_thresh]</a> addresses two
+data-reference="eq:dual_thresh">6</a> addresses two
 distinct failure modes:</p>
 <ol>
 <li><p><strong>Absolute Threshold (<code>whistleMagnitude</code>
@@ -523,7 +540,7 @@ energy, even if they have some energy in the whistle band.</p></li>
 best. This configuration ensures that a true whistle that concentrates
 significant energy in its fundamental frequency and harmonics
 consistently exceeds the ratio threshold.</p>
-<h3 id="alerting-mechanism">ALERTING MECHANISM</h3>
+<h3 id="alerting-mechanism">6) ALERTING MECHANISM</h3>
 <p>Upon whistle detection, the system triggers an alert through the
 ESP32’s integrated WiFi capabilities. The device runs a lightweight web
 server that serves a real-time dashboard to clients on the same local
@@ -533,20 +550,20 @@ in Fig. <a href="#fig:detection_flow" data-reference-type="ref"
 data-reference="fig:detection_flow">3</a> depicts this mechanism.</p>
 <figure id="fig:detection_flow">
 <img src="./figures/fig_alert.png" />
-<figcaption>On whistle detection, an alert signal is sent to the web
+<figcaption>Fig. 3: On whistle detection, an alert signal is sent to the web
 dashboard where the alert signal is being tracked wtih
 timestamp.</figcaption>
 </figure>
 <figure id="fig:combined-webinterface" data-latex-placement="!ht">
 <figure id="fig:web-idle">
 <img src="./figures/notify_allGood.png" />
-<figcaption>Web interface idle state.</figcaption>
+<figcaption>(a) Web interface idle state.</figcaption>
 </figure>
 <figure id="fig:web-alert">
 <img src="./figures/notify_alert.png" />
-<figcaption>Web interface alert state.</figcaption>
+<figcaption>(b) Web interface alert state.</figcaption>
 </figure>
-<figcaption>The two states of notification on the mobile device.
+<figcaption>Fig. 4: The two states of notification on the mobile device.
 </figcaption>
 </figure>
 <p>The web interface displays the current detection status, the time
@@ -558,8 +575,8 @@ an LCD screen with a reset latch that I have implemented as a button
 input. Both signal the MCU via soldered female wire beds on a 7x9 cm
 prototype board seen in Fig. <a href="#fig:combined-hardware"
 data-reference-type="ref"
-data-reference="fig:combined-hardware">9</a>.</p>
-<h1 id="testing-and-validation-setup">TESTING AND VALIDATION SETUP</h1>
+data-reference="fig:combined-hardware">7</a>.</p>
+<h1 id="testing-and-validation-setup">V. TESTING AND VALIDATION SETUP</h1>
 <p>To validate system performance, a testing protocol was established in
 a controlled pool environment. The device was positioned at a standard
 lifeguard station, and whistle tests were conducted at distances of 5m,
@@ -578,8 +595,9 @@ tests)</p></li>
 <p>This testing methodology enabled systematic comparison of band
 configurations and distance performance, providing quantitative data for
 optimizing the detection algorithm for real-world deployment.</p>
-<div class="table*">
+<div class="table*" id="tab:accuracy">
 <table>
+<caption>TABLE II: Whistle Detection Accuracy Across Distances</caption>
 <thead>
 <tr>
 <th style="text-align: center;"><strong>Distance</strong></th>
@@ -641,7 +659,6 @@ optimizing the detection algorithm for real-world deployment.</p>
 </tr>
 </tbody>
 </table>
-<p><span id="tab:accuracy" data-label="tab:accuracy"></span></p>
 </div>
 <p>The results in Table 2 demonstrate that the narrower 2200-3000 Hz
 band completely eliminates false positives across all distances while
@@ -649,19 +666,20 @@ maintaining excellent detection accuracy. Detection performance across
 the pool environment is presented in Fig. 4 providing a spatial
 visualization of these results.</p>
 <figure id="fig:accuracy_comparison" data-latex-placement="ht">
-
-<figcaption>Accuracy comparison: 2000-4000 Hz vs 2200-3000 Hz
+<svg class="fig-svg" viewBox="0 0 560 270" role="img" aria-label="Accuracy vs distance. 2000-4000 Hz: 60, 50, 50 percent. 2200-3000 Hz: 80, 60, 40 percent at 5, 10, 15 m.">
+<g font-family="sans-serif" font-size="13" fill="#1a1a1a">
+<line x1="70" y1="220" x2="440" y2="220" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="70" y1="220" x2="70" y2="25" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="70" y="18" text-anchor="middle">Accuracy (%)</text>
+<text x="445" y="224">Distance (m)</text>
+<line x1="66" y1="220.0" x2="70" y2="220.0" stroke="#1a1a1a"/><text x="60" y="224.0" text-anchor="end">0</text><line x1="66" y1="184.0" x2="70" y2="184.0" stroke="#1a1a1a"/><text x="60" y="188.0" text-anchor="end">20</text><line x1="66" y1="148.0" x2="70" y2="148.0" stroke="#1a1a1a"/><text x="60" y="152.0" text-anchor="end">40</text><line x1="66" y1="112.0" x2="70" y2="112.0" stroke="#1a1a1a"/><text x="60" y="116.0" text-anchor="end">60</text><line x1="66" y1="76.0" x2="70" y2="76.0" stroke="#1a1a1a"/><text x="60" y="80.0" text-anchor="end">80</text><line x1="66" y1="40.0" x2="70" y2="40.0" stroke="#1a1a1a"/><text x="60" y="44.0" text-anchor="end">100</text><text x="130" y="240" text-anchor="middle">5m</text><text x="260" y="240" text-anchor="middle">10m</text><text x="390" y="240" text-anchor="middle">15m</text><polyline fill="none" stroke="#1f3de0" stroke-width="2" points="130,112.0 260,130.0 390,130.0"/><polyline fill="none" stroke="#e01f1f" stroke-width="2" points="130,76.0 260,112.0 390,148.0"/><circle cx="130" cy="112.0" r="4" fill="#1f3de0"/><text x="130" y="130.0" font-size="11" text-anchor="middle" fill="#1f3de0">60</text><circle cx="260" cy="130.0" r="4" fill="#1f3de0"/><text x="260" y="148.0" font-size="11" text-anchor="middle" fill="#1f3de0">50</text><circle cx="390" cy="130.0" r="4" fill="#1f3de0"/><text x="390" y="121.0" font-size="11" text-anchor="middle" fill="#1f3de0">50</text><rect x="126" y="72.0" width="8" height="8" transform="rotate(45 130 76.0)" fill="#e01f1f"/><text x="130" y="66.0" font-size="11" text-anchor="middle" fill="#e01f1f">80</text><rect x="256" y="108.0" width="8" height="8" transform="rotate(45 260 112.0)" fill="#e01f1f"/><text x="260" y="102.0" font-size="11" text-anchor="middle" fill="#e01f1f">60</text><rect x="386" y="144.0" width="8" height="8" transform="rotate(45 390 148.0)" fill="#e01f1f"/><text x="390" y="167.0" font-size="11" text-anchor="middle" fill="#e01f1f">40</text>
+<text x="400" y="134.0" fill="#1f3de0">2000-4000Hz</text>
+<text x="400" y="152.0" fill="#e01f1f">2200-3000Hz</text>
+</g></svg>
+<figcaption>Fig. 5: Accuracy comparison: 2000-4000 Hz vs 2200-3000 Hz
 bands</figcaption>
 </figure>
-<figure id="fig:spatial_map" data-latex-placement="H">
-
-<figcaption>Spatial detection map showing whistle recognition
-performance at 5m, 10m, and 15m distances from the lifeguard position.
-Green dots indicate successful detections with the optimal 2200-3000 Hz
-frequency band, while yellow and red marks show detections that needed
-multiple/many attempts.</figcaption>
-</figure>
-<h1 id="discussion-of-results">DIscussion of Results</h1>
+<h1 id="discussion-of-results">VI. DISCUSSION OF RESULTS</h1>
 <p>The spatial detection map in Figure 1 reveals several important
 patterns in device performance:</p>
 <ul>
@@ -683,8 +701,7 @@ with prior work on narrowband acoustic signatures: siren detection
 systems similarly restrict analysis to a narrow frequency region closely
 associated with the target signal, since environmental and broadband
 noise sources rarely concentrate energy within such a constrained band
-<span class="citation"
-data-cites="emergency_vehicle_patent_2019"></span>. Narrowing the
+<span class="citation" data-cites="emergency_vehicle_patent_2019"><a href="#ref-3">[3]</a></span>. Narrowing the
 whistle detection band from 2000–4000 Hz to 2200–3000 Hz applies the
 same principle, trading a slight reduction in detection range for a
 substantial gain in specificity. The degradation of detection accuracy
@@ -702,13 +719,13 @@ testing will adopt a fixed-trial protocol—including a standardized set
 of negative (non-whistle) acoustic events per condition and instrumented
 latency and memory measurements—to enable direct, quantitative
 comparison against other threshold-based and learned acoustic detectors
-<span class="citation" data-cites="sym18010152"></span>.</p>
+<span class="citation" data-cites="sym18010152"><a href="#ref-4">[4]</a></span>.</p>
 <figure id="fig:combined-hardware" data-latex-placement="htbp">
 <img src="./figures/prototype.png" />
-<figcaption>(a). Hardware prototype with the requisite components and a
+<figcaption>Fig. 7: (a). Hardware prototype with the requisite components and a
 display screen. (b). Finished device in IDLE state.</figcaption>
 </figure>
-<h1 id="conclusions-and-future-work">CONCLUSIONS AND FUTURE WORK</h1>
+<h1 id="conclusions-and-future-work">VII. CONCLUSIONS AND FUTURE WORK</h1>
 <p>This work presents an automated acoustic detection system for
 identifying lifeguard whistle signals and reporting pool incidents in
 real time—to our knowledge, the first device designed specifically for
@@ -717,8 +734,7 @@ pool incident detection via acoustic pattern recognition.</p>
 distributed architecture, offloading classification to more capable
 hardware; one smart-city detection system, for example, streams
 compressed audio from ESP32 nodes to Raspberry Pi devices running a
-transformer-based classifier <span class="citation"
-data-cites="real-time-acoustic-detect"></span>. By contrast, our system
+transformer-based classifier <span class="citation" data-cites="real-time-acoustic-detect"><a href="#ref-15">[15]</a></span>. By contrast, our system
 performs both acquisition and classification entirely on the ESP32,
 reducing latency and eliminating a network dependency, at the cost of
 the classification flexibility server-side models offer.</p>
@@ -733,6 +749,24 @@ factor, power consumption, and cost alongside extensive field testing
 across varied acoustic conditions (crowd noise, water turbulence,
 competing signals), pool types, occupancy levels, and whistle types to
 validate robustness before safety-critical deployment.</p>
+<h1 id="references">REFERENCES</h1>
+<ol class="references">
+<li id="ref-1"><span class="refnum">[1]</span><span>World Health Organization, “Preventing drowning: An implementation guide,” Geneva, 2017.</span></li>
+<li id="ref-2"><span class="refnum">[2]</span><span>Espressif Systems, “ESP-DSP library documentation,” <a href="https://docs.espressif.com/projects/esp-dsp/en/latest/">https://docs.espressif.com/projects/esp-dsp/en/latest/</a>, 2023.</span></li>
+<li id="ref-3"><span class="refnum">[3]</span><span>S. Arunachalam, “Emergency vehicle alert system,” U.S. Patent and Trademark Office, Feb. 2019, U.S. Patent 10,210,756.</span></li>
+<li id="ref-4"><span class="refnum">[4]</span><span>E. V. Dumitrascu, R. A. Badea, R. Rughinis, and R. A. Dobre, “Design, implementation, and evaluation of a low-complexity yelp siren detector based on frequency modulation symmetry,” <em>Symmetry</em>, vol. 18, no. 1, 2026. [Online]. Available: <a href="https://www.mdpi.com/2073-8994/18/1/152">https://www.mdpi.com/2073-8994/18/1/152</a></span></li>
+<li id="ref-5"><span class="refnum">[5]</span><span>C. E. Shannon, “Communication in the presence of noise,” <em>Proceedings of the IRE</em>, vol. 37, no. 1, pp. 10–21, Jan. 1949.</span></li>
+<li id="ref-6"><span class="refnum">[6]</span><span>A. V. Oppenheim and R. W. Schafer, <em>Discrete-Time Signal Processing</em>, 3rd ed. Upper Saddle River, NJ: Prentice Hall, 2010.</span></li>
+<li id="ref-7"><span class="refnum">[7]</span><span>P. Jared J. Cash, B.S.Pharm., “Alert fatigue,” <em>American Journal of Health-System Pharmacy</em>, vol. 66, no. 23, pp. 2098–2101, Dec. 2009.</span></li>
+<li id="ref-8"><span class="refnum">[8]</span><span>R. Parasuraman and D. H. Manzey, “Complacency and bias in human use of automation: An attentional integration,” <em>Human Factors</em>, vol. 52, no. 3, pp. 381–410, June 2010.</span></li>
+<li id="ref-9"><span class="refnum">[9]</span><span>Espressif Systems, “ESP32 technical reference manual,” <a href="https://www.espressif.com/sites/default/">https://www.espressif.com/sites/default/</a>, 2023.</span></li>
+<li id="ref-10"><span class="refnum">[10]</span><span>Invensense, “INMP441 digital I2S microphone datasheet,” <a href="https://invensense.tdk.com/products/inmp441/">https://invensense.tdk.com/products/inmp441/</a>, TDK Corporation, 2015.</span></li>
+<li id="ref-11"><span class="refnum">[11]</span><span>NXP Semiconductors, <em>I2S bus specification</em>, NXP Semiconductors, Feb 2022, rev. 3.0. [Online]. Available: <a href="https://www.nxp.com/docs/en/user-manual/UM11732.pdf">https://www.nxp.com/docs/en/user-manual/UM11732.pdf</a></span></li>
+<li id="ref-12"><span class="refnum">[12]</span><span>C. H. Martins, L. M. Silva, C. Duque, A. S. Cerqueira, E. C. Teixeira, and P. F. Ribeiro, “A new time-varying harmonic decomposition structure based on recursive hanning window,” in <em>2012 IEEE 15th International Conference on Harmonics and Quality of Power</em>, 2012, pp. 70–75.</span></li>
+<li id="ref-13"><span class="refnum">[13]</span><span>P. Yan, “Architectural evolution and performance optimization in embedded systems: A comparative analysis of esp8266, esp32-s3, and esp32-c6 platforms,” <em>International Journal of Advance in Applied Science Research</em>, vol. 4, no. 9, pp. 51–54, Nov. 2025.</span></li>
+<li id="ref-14"><span class="refnum">[14]</span><span>W. C. Pirkle and R. L. Shoaf, “System and method for acoustically identifying gunshots fired indoors,” U.S. Patent and Trademark Office, Nov. 2020, U.S. Patent 10,832,565.</span></li>
+<li id="ref-15"><span class="refnum">[15]</span><span>I. Saradopoulos <em>et al.</em>, “Real-time acoustic detection of critical incidents in smart cities using artificial intelligence and edge networks,” <em>Sensors (Basel, Switzerland)</em>, vol. 25, Nov. 2025.</span></li>
+</ol>
 <section id="footnotes" class="footnotes footnotes-end-of-document"
 role="doc-endnotes">
 <hr />
